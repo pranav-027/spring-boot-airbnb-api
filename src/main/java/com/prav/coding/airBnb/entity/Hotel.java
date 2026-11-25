@@ -8,6 +8,7 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.ManyToOne;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -40,4 +41,7 @@ public class Hotel extends AuditEntity {
     private HotelContactInfo contactInfo;
 
     private Boolean active;
+
+    @ManyToOne
+    private User owner;
 }
