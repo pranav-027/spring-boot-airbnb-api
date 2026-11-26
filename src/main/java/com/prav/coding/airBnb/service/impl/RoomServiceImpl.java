@@ -75,11 +75,10 @@ public class RoomServiceImpl implements RoomService {
 
     @Override
     @Transactional
-    public Boolean deleteRoomById(Long roomId) {
+    public void deleteRoom(Long roomId) {
         Room room = getRoomByIdOrThrow(roomId);
         inventoryService.deleteInventoryOfRoom(room);
-        roomRepository.deleteById(roomId);
-        return true;
+        roomRepository.delete(room);
     }
 
     private Room getRoomByIdOrThrow(Long roomId) {

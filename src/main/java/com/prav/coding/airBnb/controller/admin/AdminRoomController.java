@@ -44,7 +44,7 @@ public class AdminRoomController {
 
     @DeleteMapping("/{roomId}")
     public ResponseEntity<Void> deleteRoom(@PathVariable Long roomId, @PathVariable String hotelId) {
-        roomService.deleteRoomById(roomId);
+        roomService.deleteRoom(roomId);
         return RestResponseFactory.buildSuccessNoContent();
     }
 

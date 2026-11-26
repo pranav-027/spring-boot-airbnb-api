@@ -9,5 +9,5 @@ public interface RoomService {
     List<RoomDto> getAllRoomsInHotel(Long hotelId);
     RoomDto getRoomById(Long roomId);
     RoomDto updateRoom(Long roomId, RoomDto roomDto);
-    Boolean deleteRoomById(Long roomId);
+    void deleteRoom(Long roomId);
 }
