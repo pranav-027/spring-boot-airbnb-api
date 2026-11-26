@@ -24,14 +24,12 @@ public class HotelServiceImpl implements HotelService {
     private final RoomRepository roomRepository;
     private final ModelMapper modelMapper;
     private final InventoryService inventoryService;
-    private final RoomService roomService;
 
     public HotelServiceImpl(HotelRepository hotelRepository, RoomRepository roomRepository, ModelMapper modelMapper, InventoryService inventoryService, RoomService roomService) {
         this.hotelRepository = hotelRepository;
         this.roomRepository = roomRepository;
         this.modelMapper = modelMapper;
         this.inventoryService = inventoryService;
-        this.roomService = roomService;
     }
 
     @Override
@@ -66,7 +64,10 @@ public class HotelServiceImpl implements HotelService {
                .orElseThrow(() -> new ResourceNotFoundException("Hotel not found with id:" + hotelId));
 
        List<Room> rooms = roomRepository.findByHotelId(hotelId);
-       rooms.forEach(room -> roomService.deleteRoom(room.getId()));
+       for (Room room : rooms) {
+           inventoryService.deleteInventoryOfRoom(room);
+           roomRepository.delete(room);
+       }
        hotelRepository.delete(hotel);
        return true;
     }
