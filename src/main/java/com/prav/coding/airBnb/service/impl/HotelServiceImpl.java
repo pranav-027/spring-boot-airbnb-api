@@ -2,23 +2,33 @@ package com.prav.coding.airBnb.service.impl;
 
 import com.prav.coding.airBnb.dto.HotelDto;
 import com.prav.coding.airBnb.entity.Hotel;
+import com.prav.coding.airBnb.entity.Room;
 import com.prav.coding.airBnb.exception.ResourceNotFoundException;
 import com.prav.coding.airBnb.repository.HotelRepository;
+import com.prav.coding.airBnb.repository.RoomRepository;
 import com.prav.coding.airBnb.service.HotelService;
+import com.prav.coding.airBnb.service.InventoryService;
+import jakarta.transaction.Transactional;
 import lombok.extern.slf4j.Slf4j;
 import org.modelmapper.ModelMapper;
 import org.springframework.stereotype.Service;
+
+import java.util.List;
 
 @Service
 @Slf4j
 public class HotelServiceImpl implements HotelService {
 
     private final HotelRepository hotelRepository;
+    private final RoomRepository roomRepository;
     private final ModelMapper modelMapper;
+    private final InventoryService inventoryService;
 
-    public HotelServiceImpl(HotelRepository hotelRepository, ModelMapper modelMapper) {
+    public HotelServiceImpl(HotelRepository hotelRepository, RoomRepository roomRepository, ModelMapper modelMapper, InventoryService inventoryService) {
         this.hotelRepository = hotelRepository;
+        this.roomRepository = roomRepository;
         this.modelMapper = modelMapper;
+        this.inventoryService = inventoryService;
     }
 
     @Override
@@ -47,21 +57,33 @@ public class HotelServiceImpl implements HotelService {
     }
 
     @Override
+    @Transactional
     public Boolean deleteHotel(Long hotelId) {
        if (!hotelRepository.existsById(hotelId)) {
            throw new ResourceNotFoundException("Hotel not found with id:" + hotelId);
        }
 
-       //TODO : update inventory
+       List<Room> rooms = roomRepository.findByHotelId(hotelId);
+       rooms.forEach(inventoryService::deleteInventoryOfRoom);
 
        hotelRepository.deleteById(hotelId);
        return true;
     }
 
     @Override
-    public void activateHotel(Long hotelId) {
+    @Transactional
+    public void activateHotel(Long hotelId, boolean activate) {
         Hotel hotel = hotelRepository.findById(hotelId).orElseThrow(() -> new ResourceNotFoundException("Hotel not found with id:" + hotelId ));
-        hotel.setActive(true);
+        hotel.setActive(activate);
+
+        List<Room> rooms = roomRepository.findByHotelId(hotelId);
+
+        if (activate) {
+            rooms.forEach(inventoryService::initializeRoomForAYear);
+        } else {
+            rooms.forEach(inventoryService::deleteFutureInventory);
+        }
+
         hotelRepository.save(hotel);
     }
 

@@ -10,7 +10,10 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 import jakarta.persistence.UniqueConstraint;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
 import lombok.Getter;
+import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 import java.math.BigDecimal;
@@ -24,6 +27,9 @@ import java.time.LocalDate;
                 name ="UK_inventory_hotel_room_date",
                 columnNames = {"hotel_id", "room_id", "date"}),
 })
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
 public class Inventory extends AuditEntity {
 
     @Id
