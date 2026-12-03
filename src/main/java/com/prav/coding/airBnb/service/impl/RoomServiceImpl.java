@@ -42,11 +42,13 @@ public class RoomServiceImpl implements RoomService {
         Room room = modelMapper.map(roomDto, Room.class);
         room.setHotel(hotel);
 
+        RoomDto createdRoom = modelMapper.map(roomRepository.save(room), RoomDto.class);
+
         if(hotel.getActive()) {
             inventoryService.initializeRoomForAYear(room);
         }
 
-        return modelMapper.map(roomRepository.save(room), RoomDto.class);
+        return createdRoom;
     }
 
     @Override

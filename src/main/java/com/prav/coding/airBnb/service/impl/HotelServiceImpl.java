@@ -1,6 +1,8 @@
 package com.prav.coding.airBnb.service.impl;
 
+import com.prav.coding.airBnb.dto.HotelDetailsDto;
 import com.prav.coding.airBnb.dto.HotelDto;
+import com.prav.coding.airBnb.dto.RoomDto;
 import com.prav.coding.airBnb.entity.Hotel;
 import com.prav.coding.airBnb.entity.Room;
 import com.prav.coding.airBnb.exception.ResourceNotFoundException;
@@ -87,6 +89,21 @@ public class HotelServiceImpl implements HotelService {
         }
 
         hotelRepository.save(hotel);
+    }
+
+    @Override
+    public HotelDetailsDto getHotelDetailsById(Long hotelId) {
+        HotelDto hotel = this.getHotelById(hotelId);
+
+        List<RoomDto> rooms = roomRepository.findByHotelId(hotelId)
+                .stream()
+                .map(room -> modelMapper.map(room, RoomDto.class))
+                .toList();
+
+        return HotelDetailsDto.builder()
+                .hotel(hotel)
+                .rooms(rooms)
+                .build();
     }
 
 }
